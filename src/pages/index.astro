@@ -1,0 +1,243 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site, delivery } from '../data/site';
+import { featuredProducts, categories, euro } from '../data/products';
+import { campings, totalPitches } from '../data/campings';
+
+const steps = [
+  { icon: 'basket', title: 'Stel je mand samen', text: `Kies uit het hele assortiment van Bliek en bestel voor ${delivery.cutoffLabel}.`, n: '01' },
+  { icon: 'wheat', title: "'s Nachts vers gebakken", text: 'Bliek bakt jouw bestelling diezelfde nacht ambachtelijk vers.', n: '02' },
+  { icon: 'bike', title: 'Warm aan je tent', text: `De volgende ochtend ${delivery.windowLabel} op jouw camping bezorgd.`, n: '03' },
+] as const;
+---
+<Layout active="home">
+  <!-- ============ HERO ============ -->
+  <section class="hero-min-h relative flex flex-col justify-end overflow-hidden bg-bark">
+    <img src="/img/hero.jpg" alt="Mand vol vers brood op een tafel bij de camping in de ochtendzon" class="absolute inset-0 w-full h-full object-cover hero-bg" onerror="this.style.display='none'" />
+    <div class="absolute inset-0 hero-veil"></div>
+
+    <div class="container-x relative pb-14 lg:pb-20 pt-28">
+      <div class="max-w-3xl">
+        <span class="eyebrow eyebrow--light" data-reveal>Vers van Bliek &middot; Dishoek</span>
+        <h1 class="display-1 text-cream mt-6" data-reveal data-reveal-delay="1">
+          Word wakker met<br />versgebakken brood.
+        </h1>
+        <p class="mt-6 text-cream/80 text-[1.05rem] sm:text-[1.15rem] leading-relaxed max-w-xl font-light" data-reveal data-reveal-delay="2">
+          Duinbrood bezorgt het complete assortiment van Bakkerij Bliek elke ochtend tussen {delivery.windowStart} en {delivery.windowEnd} op je camping. Bestel vandaag voor {delivery.cutoffLabel}, morgen ligt het vers aan je tent.
+        </p>
+        <div class="mt-9 flex flex-wrap items-center gap-4" data-reveal data-reveal-delay="3">
+          <a href="/assortiment" class="btn btn-crust btn-lg">
+            Bestel je brood
+            <Icon name="arrow-right" size={17} class="arrow" />
+          </a>
+          <a href="/hoe-het-werkt" class="btn btn-ghost-light btn-lg">Hoe het werkt</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- trust strip -->
+    <div class="container-x relative border-t border-cream/12 py-6" data-reveal data-reveal-delay="4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-cream">
+        <div class="flex items-center gap-3">
+          <Icon name="clock" size={22} class="text-crust-soft shrink-0" />
+          <span class="text-[.9rem] text-cream/85">Besteld voor <strong class="font-semibold">{delivery.cutoffLabel}</strong>, morgen vers bezorgd</span>
+        </div>
+        <div class="flex items-center gap-3 sm:justify-center">
+          <Icon name="sun" size={22} class="text-crust-soft shrink-0" />
+          <span class="text-[.9rem] text-cream/85">Elke ochtend <strong class="font-semibold">{delivery.windowLabel}</strong></span>
+        </div>
+        <div class="flex items-center gap-3 sm:justify-end">
+          <Icon name="pin" size={22} class="text-crust-soft shrink-0" />
+          <span class="text-[.9rem] text-cream/85"><strong class="font-semibold">6 campings</strong> in Dishoek</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BELOFTE / RITUEEL ============ -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div data-reveal>
+        <span class="eyebrow eyebrow--crust">Het ochtendritueel</span>
+        <h2 class="display-2 mt-5">Vakantie ruikt naar vers brood.</h2>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed">
+          Geen ochtendrit naar de bakker, geen lege schappen om half negen. Je staat op, de koffie pruttelt en het brood ligt al klaar. Warm, knapperig en met zorg gebakken door Bakkerij Bliek, de vertrouwde bakker van de streek.
+        </p>
+        <ul class="mt-8 grid gap-4">
+          {[
+            ['Het complete assortiment', 'Brood, broodjes, de echte Zeeuwse bolus, gebak en alles voor de ontbijttafel.'],
+            ['Geen gedoe op de camping', 'Eén keer bestellen, elke dag opnieuw of precies wanneer je wilt.'],
+            ['Altijd vers, nooit van gisteren', "Diezelfde nacht gebakken, 's ochtends bij je."],
+          ].map(([t, d]) => (
+            <li class="flex items-start gap-3.5">
+              <span class="mt-1 inline-flex items-center justify-center w-6 h-6 rounded-full bg-crust-hint text-crust-deep shrink-0">
+                <Icon name="check" size={15} />
+              </span>
+              <span><strong class="font-semibold">{t}.</strong> <span class="text-mortar">{d}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="relative" data-reveal data-reveal-delay="2">
+        <div class="photo-tile aspect-[4/5] rounded-[var(--radius-jumbo)]" data-reveal-img>
+          <img src="/img/ritual.jpg" alt="Warm brood en koffie aan de tafel bij de tent" onerror="this.parentElement.style.background='var(--color-sand)'" />
+        </div>
+        <div class="absolute -bottom-6 -left-4 sm:-left-6 card-elev px-6 py-5 max-w-[15rem]">
+          <p class="stat-num text-crust">08&ndash;09</p>
+          <p class="text-[.82rem] text-mortar mt-1 leading-snug">Bezorgd tussen acht en negen uur, zo begint je dag goed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOE HET WERKT ============ -->
+  <section class="section-y bg-paper-2">
+    <div class="container-x">
+      <div class="max-w-2xl" data-reveal>
+        <span class="eyebrow eyebrow--crust">In drie stappen</span>
+        <h2 class="display-2 mt-5">Zo simpel werkt het.</h2>
+      </div>
+      <div class="mt-12 grid md:grid-cols-3 gap-6 lg:gap-8">
+        {steps.map((s, i) => (
+          <div class="relative card-flat p-7 lg:p-8" data-reveal data-reveal-delay={(i + 1) as any}>
+            <span class="absolute top-6 right-7 serif text-[2.2rem] text-ink/10 leading-none">{s.n}</span>
+            <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-crust-hint text-crust-deep">
+              <Icon name={s.icon as any} size={26} />
+            </span>
+            <h3 class="display-3 mt-6">{s.title}</h3>
+            <p class="mt-3 text-mortar leading-relaxed text-[.96rem]">{s.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-10 flex justify-center" data-reveal>
+        <a href="/hoe-het-werkt" class="editorial-link text-ink">Lees meer over de bezorging <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAVORIETEN ============ -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+        <div class="max-w-2xl">
+          <span class="eyebrow eyebrow--crust">Uit het assortiment van Bliek</span>
+          <h2 class="display-2 mt-5">De favorieten van de camping.</h2>
+        </div>
+        <a href="/assortiment" class="btn btn-outline">Heel het assortiment <Icon name="arrow-right" size={16} class="arrow" /></a>
+      </div>
+
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+        {featuredProducts.map((p, i) => (
+          <article class="card-flat p-6 flex flex-col" data-reveal data-reveal-delay={((i % 3) + 1) as any}>
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="serif text-[1.2rem] leading-tight">{p.name}</h3>
+              <span class="price-tag text-crust shrink-0">{euro(p.price)}</span>
+            </div>
+            {p.badge && <span class="pill-crust mt-3">{p.badge}</span>}
+            <p class="mt-3 text-mortar text-[.92rem] leading-relaxed">{p.desc}</p>
+            <div class="mt-auto pt-5 flex items-center justify-between">
+              <span class="caption">{p.unit}</span>
+              <div data-product-control={p.id}></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOLUS HIGHLIGHT ============ -->
+  <section class="relative overflow-hidden bg-mesh-bark text-cream">
+    <div class="container-x grid lg:grid-cols-2 gap-10 lg:gap-16 items-center py-16 lg:py-24">
+      <div class="relative order-2 lg:order-1" data-reveal>
+        <div class="photo-tile aspect-[5/4] rounded-[var(--radius-jumbo)] frame frame--light" data-reveal-img>
+          <img src="/img/cat-bolus.jpg" alt="Verse Zeeuwse bolussen met kaneel en bruine suiker" onerror="this.parentElement.style.background='var(--color-crust-deep)'" />
+        </div>
+      </div>
+      <div class="order-1 lg:order-2" data-reveal data-reveal-delay="1">
+        <span class="eyebrow eyebrow--light">Zeeuwse specialiteit</span>
+        <h2 class="display-2 mt-5 text-cream">De echte bolus,<br />zoals alleen Bliek hem draait.</h2>
+        <p class="mt-6 text-cream/75 text-[1.05rem] leading-relaxed max-w-lg">
+          Kleverig, doortrokken van kaneel en bruine suiker, met die onmiskenbare draai. De Zeeuwse bolus van Bliek is een ochtend op de camping in één hap. Vers bij je, nog een beetje warm.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="/assortiment#bolus" class="btn btn-crust">Bekijk de specialiteiten <Icon name="arrow-right" size={16} class="arrow" /></a>
+          <span class="pill-light">Vanaf {euro(1.30)} per stuk</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAMPINGS ============ -->
+  <section class="section-y bg-paper-2">
+    <div class="container-x">
+      <div class="grid lg:grid-cols-[1fr_1.1fr] gap-12 items-center">
+        <div data-reveal>
+          <span class="eyebrow eyebrow--sea">Onze bezorgkaart</span>
+          <h2 class="display-2 mt-5">Zes campings in Dishoek.</h2>
+          <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed">
+            Duinbrood rijdt elke ochtend een vaste ronde langs de campings achter de duinen van Dishoek. Sta je op een van deze plekken, dan brengen we het brood tot bij je tent.
+          </p>
+          <div class="mt-8 stat-row !grid-cols-3 max-w-md">
+            <div><div class="stat-row__n text-sea" data-count="6">6</div><div class="stat-row__l">Campings</div></div>
+            <div><div class="stat-row__n text-sea" data-count={totalPitches} data-suffix="+">0</div><div class="stat-row__l">Plekken</div></div>
+            <div><div class="stat-row__n text-sea">08&ndash;09</div><div class="stat-row__l">Bezorgd</div></div>
+          </div>
+          <a href="/campings" class="btn btn-outline mt-9">Bekijk de campings <Icon name="arrow-right" size={16} class="arrow" /></a>
+        </div>
+
+        <div class="relative" data-reveal data-reveal-delay="2">
+          <div class="relative aspect-[5/4] rounded-[var(--radius-jumbo)] overflow-hidden bg-sea-deep">
+            <img src="/img/dunes.jpg" alt="De duinen van Dishoek bij zonsopkomst" class="absolute inset-0 w-full h-full object-cover opacity-55" onerror="this.style.display='none'" />
+            <div class="absolute inset-0" style="background: radial-gradient(70% 70% at 50% 40%, rgba(30,64,61,.2), rgba(30,64,61,.78));"></div>
+            <!-- gestileerde dots -->
+            {campings.map((c, i) => (
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 group" style={`left:${c.x}%; top:${c.y}%`}>
+                <span class="block w-3.5 h-3.5 rounded-full bg-crust ring-4 ring-cream/25 drift-soft" style={`animation-delay:${i * 0.4}s`}></span>
+                <span class="absolute left-1/2 -translate-x-1/2 top-5 whitespace-nowrap text-[.7rem] text-cream/90 font-medium bg-bark/55 px-2 py-0.5 rounded-full backdrop-blur-sm">{c.name.replace('Strandcamping ', '').replace('Camping ', '')}</span>
+              </div>
+            ))}
+            <span class="absolute bottom-4 left-5 caption text-cream/70">Dishoek &middot; Zeeuwse kust</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BLIEK ============ -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div class="relative" data-reveal>
+        <div class="photo-tile aspect-[4/5] rounded-[var(--radius-jumbo)]" data-reveal-img>
+          <img src="/img/baker.jpg" alt="Bakker van Bliek vormt met de hand een desembrood" onerror="this.parentElement.style.background='var(--color-sand)'" />
+        </div>
+      </div>
+      <div data-reveal data-reveal-delay="1">
+        <span class="eyebrow eyebrow--crust">In samenwerking met</span>
+        <h2 class="display-2 mt-5">Gebakken bij Bakkerij Bliek.</h2>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed">
+          Duinbrood bezorgt, Bliek bakt. Achter elk broodje zit het ambacht van een bakker die al generaties lang de smaak van Zeeland kent. Wij zorgen dat dat ambacht warm en op tijd op je vakantieadres belandt.
+        </p>
+        <blockquote class="mt-8 editorial-quote border-l-2 border-crust pl-6">
+          Echt versgebakken brood hoort bij een goede vakantie. Wij bakken het, Duinbrood brengt het.
+        </blockquote>
+        <a href="/bakkerij-bliek" class="editorial-link text-ink mt-8">Over de samenwerking <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA BAND ============ -->
+  <section class="bg-bark text-cream">
+    <div class="container-x py-16 lg:py-20 text-center">
+      <span class="eyebrow eyebrow--light justify-center" data-reveal>Klaar voor morgenochtend?</span>
+      <h2 class="display-2 text-cream mt-5 max-w-2xl mx-auto" data-reveal data-reveal-delay="1">Versgebakken brood, warm aan je tent.</h2>
+      <p class="mt-5 text-cream/70 max-w-xl mx-auto leading-relaxed" data-reveal data-reveal-delay="2">
+        Bestel vandaag nog voor {delivery.cutoffLabel} en geniet morgen van een ontbijt zoals het hoort.
+      </p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4" data-reveal data-reveal-delay="3">
+        <a href="/assortiment" class="btn btn-crust btn-lg">Bestel je brood <Icon name="arrow-right" size={17} class="arrow" /></a>
+        <a href={`tel:${site.phoneHref}`} class="btn btn-ghost-light btn-lg"><Icon name="phone" size={16} /> {site.phone}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

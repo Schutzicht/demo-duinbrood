@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "duinbrood",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/jorikschut/Documents/Projecten-sites/Demo Duinbrood", "run", "dev", "--", "--port", "4368"],
+      "port": 4368
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<a
+  href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hoi Duinbrood, ik heb een vraag over de broodbezorging op de camping.')}`}
+  target="_blank"
+  rel="noopener"
+  class="fixed z-30 bottom-5 right-5 inline-flex items-center gap-3 rounded-full pl-3 pr-5 py-2.5 text-[.78rem] font-medium tracking-[.02em] transition-all hover:-translate-y-0.5"
+  style="background: rgba(34,29,22,.92); color: #FCFAF4; border: 1px solid rgba(188,106,44,.5); backdrop-filter: blur(14px); box-shadow: 0 18px 44px -16px rgba(34,29,22,.55);"
+  aria-label="Stel je vraag via WhatsApp"
+>
+  <span class="relative inline-flex w-8 h-8 rounded-full items-center justify-center" style="background: rgba(188,106,44,.2); border: 1px solid rgba(188,106,44,.45); color: #D9924F;">
+    <Icon name="whatsapp" size={16} />
+  </span>
+  <span class="uppercase tracking-[.16em] text-[.66rem]">Vraag stellen</span>
+</a>

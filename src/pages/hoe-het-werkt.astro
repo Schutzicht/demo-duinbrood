@@ -1,0 +1,131 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site, delivery } from '../data/site';
+import { euro } from '../data/products';
+
+const timeline = [
+  { time: `Voor ${delivery.cutoffLabel}`, icon: 'basket', title: 'Bestel je mand', text: 'Kies uit het hele assortiment van Bliek en plaats je bestelling. Wijzigen kan tot de besteltijd.' },
+  { time: 'Diezelfde nacht', icon: 'wheat', title: 'Bliek bakt vers', text: 'Jouw brood en gebak worden vers gebakken, speciaal voor de bezorgronde van morgen.' },
+  { time: `${delivery.windowStart} – ${delivery.windowEnd}`, icon: 'bike', title: 'Wij bezorgen', text: 'We rijden onze vaste ronde langs de campings en leggen je bestelling op het afgesproken broodpunt.' },
+  { time: 'Ontbijt', icon: 'sun', title: 'Genieten maar', text: 'Verse koffie, warm brood en een bolus erbij. Zo begint een vakantiedag.' },
+];
+
+const faqs = [
+  { q: 'Tot hoe laat kan ik bestellen?', a: `Bestel je voor ${delivery.cutoffLabel}, dan ligt je brood de volgende ochtend ${delivery.windowLabel} klaar. Bestel je later, dan schuift de bezorging een dag op.` },
+  { q: 'Hoe en waar wordt het bezorgd?', a: 'Elke camping heeft een vast bezorgpunt, bij de receptie of in een gekoelde bezorgkast. Je vindt het punt van jouw camping op de campingpagina. We bezorgen elke ochtend tussen acht en negen uur.' },
+  { q: 'Wat kost de bezorging?', a: `De bezorging is gratis vanaf ${euro(delivery.freeFrom)}. Daaronder rekenen we ${euro(delivery.fee)} bezorgkosten. Je ziet het altijd duidelijk in je mandje.` },
+  { q: 'Kan ik mijn bestelling wijzigen of annuleren?', a: `Zeker. Tot de besteltijd van ${delivery.cutoffLabel} pas je je bestelling vrij aan of annuleer je kosteloos.` },
+  { q: 'Hoe betaal ik?', a: 'In de definitieve versie reken je veilig online af met iDEAL. In deze demo hoeft dat niet, je kunt de bestelflow gewoon doorlopen.' },
+  { q: 'Kan ik voor mijn hele verblijf vooruit bestellen?', a: 'Je kiest per bezorgdag wat je wilt. Wil je elke ochtend vers brood? Dan plan je dat eenvoudig vooruit, dag voor dag, precies zoals jij wilt.' },
+];
+---
+<Layout active="hoe" title="Hoe het werkt">
+  <!-- hero -->
+  <section class="bg-paper-grain pt-12 lg:pt-16 pb-4">
+    <div class="container-x grid lg:grid-cols-2 gap-10 items-end">
+      <div data-reveal>
+        <span class="eyebrow eyebrow--crust">Hoe het werkt</span>
+        <h1 class="display-1 mt-5">Vandaag besteld,<br />morgen op je tafel.</h1>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed max-w-xl">
+          Duinbrood maakt verse broodbezorging op de camping moeiteloos. Bestel voor {delivery.cutoffLabel}, sla je tent niet uit, en geniet de volgende ochtend van vers gebakken brood van Bliek.
+        </p>
+      </div>
+      <div class="relative" data-reveal data-reveal-delay="2">
+        <div class="photo-tile aspect-[5/4] rounded-[var(--radius-jumbo)]" data-reveal-img>
+          <img src="/img/delivery.jpg" alt="Versgebakken brood klaargelegd op het broodpunt van de camping" onerror="this.parentElement.style.background='var(--color-sand)'" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- timeline -->
+  <section class="section-y bg-paper-2">
+    <div class="container-x">
+      <div class="max-w-2xl" data-reveal>
+        <span class="eyebrow eyebrow--crust">Van mand tot ochtend</span>
+        <h2 class="display-2 mt-5">De route van je brood.</h2>
+      </div>
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+        {timeline.map((s, i) => (
+          <div class="relative" data-reveal data-reveal-delay={(i + 1) as any}>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-crust text-white shrink-0">
+                <Icon name={s.icon as any} size={24} />
+              </span>
+              {i < timeline.length - 1 && <span class="hidden lg:block grow h-px bg-ink/12"></span>}
+            </div>
+            <span class="text-[.74rem] uppercase tracking-[.16em] text-crust-deep font-semibold">{s.time}</span>
+            <h3 class="display-3 mt-1.5">{s.title}</h3>
+            <p class="mt-2.5 text-mortar text-[.94rem] leading-relaxed">{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- besteltijd uitgelicht -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="card-flat p-8 text-center" data-reveal>
+          <Icon name="clock" size={32} class="text-crust mx-auto" />
+          <p class="stat-num mt-4">{delivery.cutoffLabel}</p>
+          <p class="text-[.86rem] text-mortar mt-2 font-medium uppercase tracking-[.12em]">Besteltijd</p>
+          <p class="text-[.92rem] text-mortar mt-3 leading-relaxed">Bestel hiervoor en het ligt morgen klaar.</p>
+        </div>
+        <div class="card-flat p-8 text-center" data-reveal data-reveal-delay="1">
+          <Icon name="sun" size={32} class="text-crust mx-auto" />
+          <p class="stat-num mt-4">08&ndash;09</p>
+          <p class="text-[.86rem] text-mortar mt-2 font-medium uppercase tracking-[.12em]">Bezorgvenster</p>
+          <p class="text-[.92rem] text-mortar mt-3 leading-relaxed">Elke ochtend tussen acht en negen uur.</p>
+        </div>
+        <div class="card-flat p-8 text-center" data-reveal data-reveal-delay="2">
+          <Icon name="truck" size={32} class="text-crust mx-auto" />
+          <p class="stat-num mt-4">Gratis</p>
+          <p class="text-[.86rem] text-mortar mt-2 font-medium uppercase tracking-[.12em]">Vanaf {euro(delivery.freeFrom)}</p>
+          <p class="text-[.92rem] text-mortar mt-3 leading-relaxed">Daaronder {euro(delivery.fee)} bezorgkosten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-y bg-paper-2">
+    <div class="container-narrow">
+      <div class="text-center max-w-2xl mx-auto" data-reveal>
+        <span class="eyebrow eyebrow--crust justify-center">Veelgestelde vragen</span>
+        <h2 class="display-2 mt-5">Goed om te weten.</h2>
+      </div>
+      <div class="mt-10 grid gap-3">
+        {faqs.map((f, i) => (
+          <details class="faq card-flat px-6 py-1 group" data-reveal data-reveal-delay={((i % 3) + 1) as any}>
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none py-5">
+              <span class="serif text-[1.08rem]">{f.q}</span>
+              <span class="faq-icon inline-flex items-center justify-center w-8 h-8 rounded-full bg-paper-2 text-crust shrink-0 transition-transform">
+                <Icon name="plus" size={17} />
+              </span>
+            </summary>
+            <p class="text-mortar leading-relaxed pb-5 -mt-1 text-[.96rem] max-w-2xl">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-bark text-cream">
+    <div class="container-x py-16 lg:py-20 text-center">
+      <h2 class="display-2 text-cream max-w-2xl mx-auto" data-reveal>Begin je dag met vers brood.</h2>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4" data-reveal data-reveal-delay="1">
+        <a href="/assortiment" class="btn btn-crust btn-lg">Bekijk het assortiment <Icon name="arrow-right" size={17} class="arrow" /></a>
+        <a href="/campings" class="btn btn-ghost-light btn-lg">Bezorgen we bij jou?</a>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq[open] .faq-icon { transform: rotate(45deg); background: var(--color-crust); color: #fff; }
+  </style>
+</Layout>

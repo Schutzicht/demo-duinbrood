@@ -1,0 +1,186 @@
+---
+import Icon from './Icon.astro';
+---
+<div id="cart-drawer" data-open="false" aria-hidden="true">
+  <div class="scrim" data-cart-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-label="Winkelmandje">
+    <div class="flex items-center justify-between px-6 pt-6 pb-4">
+      <div class="flex items-center gap-2.5">
+        <Icon name="basket" size={20} class="text-crust" />
+        <span class="serif text-[1.25rem]">Je mandje</span>
+      </div>
+      <button type="button" data-cart-close class="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-ink/8 transition-colors" aria-label="Mandje sluiten">
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+
+    <div class="px-6">
+      <div class="hairline"></div>
+    </div>
+
+    <!-- Gratis-bezorging voortgang -->
+    <div data-cart-progress class="px-6 pt-4 hidden">
+      <p class="text-[.82rem] text-mortar" data-progress-text></p>
+      <div class="mt-2 h-1.5 rounded-full bg-paper-2 overflow-hidden">
+        <div data-progress-bar class="h-full rounded-full bg-crust transition-all duration-500" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div data-cart-items class="grow overflow-y-auto px-6 py-5 grid gap-4"></div>
+
+    <!-- Lege staat -->
+    <div data-cart-empty class="grow flex flex-col items-center justify-center text-center px-8 gap-4">
+      <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-paper-2 text-crust">
+        <Icon name="basket" size={28} />
+      </span>
+      <div>
+        <p class="serif text-[1.15rem]">Je mandje is nog leeg</p>
+        <p class="mt-1.5 text-[.88rem] text-mortar leading-relaxed">Stel je ochtendmand samen uit het verse assortiment van Bliek.</p>
+      </div>
+      <a href="/assortiment" class="btn btn-crust mt-1" data-cart-close>
+        Bekijk het assortiment
+        <Icon name="arrow-right" size={15} class="arrow" />
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div data-cart-footer class="border-t border-ink/8 bg-cream/60 px-6 py-5 hidden">
+      <div class="flex items-center justify-between text-[.9rem]">
+        <span class="text-mortar">Subtotaal</span>
+        <span class="price-tag" data-cart-subtotal>€ 0,00</span>
+      </div>
+      <div class="flex items-center justify-between text-[.86rem] mt-1.5">
+        <span class="text-mortar">Bezorging</span>
+        <span data-cart-fee class="font-medium">Gratis</span>
+      </div>
+      <a href="/bestellen" class="btn btn-crust btn-lg w-full mt-4">
+        Naar afrekenen
+        <Icon name="arrow-right" size={16} class="arrow" />
+      </a>
+      <button type="button" data-cart-close class="block w-full text-center mt-3 text-[.82rem] text-mortar hover:text-ink transition-colors">
+        Verder bestellen
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { cartLines, cartSubtotal } from '../lib/cart';
+  import { euro } from '../data/products';
+  import { delivery } from '../data/site';
+
+  const drawer = () => document.getElementById('cart-drawer');
+
+  function lockScroll(lock: boolean) {
+    document.body.style.overflow = lock ? 'hidden' : '';
+    const lenis = (window as any).__lenis;
+    if (lenis) { lock ? lenis.stop() : lenis.start(); }
+  }
+
+  function open() {
+    const el = drawer();
+    if (!el) return;
+    render();
+    el.dataset.open = 'true';
+    el.setAttribute('aria-hidden', 'false');
+    lockScroll(true);
+  }
+  function close() {
+    const el = drawer();
+    if (!el) return;
+    el.dataset.open = 'false';
+    el.setAttribute('aria-hidden', 'true');
+    lockScroll(false);
+  }
+
+  function render() {
+    const el = drawer();
+    if (!el) return;
+    const lines = cartLines();
+    const itemsBox = el.querySelector('[data-cart-items]') as HTMLElement;
+    const emptyBox = el.querySelector('[data-cart-empty]') as HTMLElement;
+    const footer = el.querySelector('[data-cart-footer]') as HTMLElement;
+    const progress = el.querySelector('[data-cart-progress]') as HTMLElement;
+
+    if (!lines.length) {
+      itemsBox.classList.add('hidden');
+      progress.classList.add('hidden');
+      footer.classList.add('hidden');
+      emptyBox.classList.remove('hidden');
+      return;
+    }
+    emptyBox.classList.add('hidden');
+    itemsBox.classList.remove('hidden');
+    footer.classList.remove('hidden');
+    progress.classList.remove('hidden');
+
+    itemsBox.innerHTML = lines.map((l) => `
+      <div class="flex gap-3 items-start" data-line="${l.product.id}">
+        <div class="grow min-w-0">
+          <p class="font-medium text-[.95rem] leading-snug">${l.product.name}</p>
+          <p class="text-[.76rem] text-mortar mt-0.5">${l.product.unit} &middot; ${euro(l.product.price)}</p>
+          <div class="mt-2 flex items-center gap-3">
+            <div class="qty">
+              <button type="button" data-dec="${l.product.id}" aria-label="Minder">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+              </button>
+              <span>${l.qty}</span>
+              <button type="button" data-inc="${l.product.id}" aria-label="Meer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <button type="button" data-remove="${l.product.id}" class="text-[.76rem] text-mist hover:text-no transition-colors">Verwijderen</button>
+          </div>
+        </div>
+        <span class="price-tag text-[.95rem] shrink-0">${euro(l.lineTotal)}</span>
+      </div>
+    `).join('<div class="hairline"></div>');
+
+    const subtotal = cartSubtotal();
+    (el.querySelector('[data-cart-subtotal]') as HTMLElement).textContent = euro(subtotal);
+
+    const free = subtotal >= delivery.freeFrom;
+    const feeEl = el.querySelector('[data-cart-fee]') as HTMLElement;
+    feeEl.textContent = free ? 'Gratis' : euro(delivery.fee);
+    feeEl.style.color = free ? 'var(--color-go)' : '';
+
+    const remaining = Math.max(0, delivery.freeFrom - subtotal);
+    const pct = Math.min(100, (subtotal / delivery.freeFrom) * 100);
+    (el.querySelector('[data-progress-bar]') as HTMLElement).style.width = pct + '%';
+    (el.querySelector('[data-progress-text]') as HTMLElement).innerHTML = free
+      ? 'Je bestelling wordt <strong>gratis bezorgd</strong>.'
+      : `Nog <strong>${euro(remaining)}</strong> tot gratis bezorging.`;
+  }
+
+  function bind() {
+    const el = drawer();
+    if (!el || el.dataset.bound === '1') return;
+    el.dataset.bound = '1';
+
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[data-cart-open]')) { e.preventDefault(); open(); }
+      if (t.closest('[data-cart-close]')) { close(); }
+    });
+
+    // Item-mutaties (inc/dec/remove) worden centraal in Layout afgehandeld.
+    // De drawer hertekent zichzelf bij elke wijziging.
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el.dataset.open === 'true') close();
+    });
+
+    window.addEventListener('duinbrood-cart-changed', () => { if (el.dataset.open === 'true') render(); });
+  }
+
+  function boot() { bind(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  document.addEventListener('astro:page-load', () => {
+    const el = drawer();
+    if (el) { el.dataset.bound = ''; }
+    bind();
+  });
+  document.addEventListener('astro:before-swap', () => { document.body.style.overflow = ''; });
+</script>

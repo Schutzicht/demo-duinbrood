@@ -1,0 +1,84 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { categories, productsByCategory, euro } from '../data/products';
+import { delivery } from '../data/site';
+---
+<Layout active="assortiment" title="Assortiment">
+  <!-- Page hero -->
+  <section class="bg-paper-grain pt-12 lg:pt-16 pb-2">
+    <div class="container-x">
+      <div class="max-w-3xl" data-reveal>
+        <span class="eyebrow eyebrow--crust">Het assortiment</span>
+        <h1 class="display-1 mt-5">Alles van Bliek,<br />vers aan je tent.</h1>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed max-w-xl">
+          Stel je ochtendmand samen uit het complete assortiment. Bestel voor {delivery.cutoffLabel}, dan ligt het morgen {delivery.windowLabel} klaar op je camping.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky categorie-nav -->
+  <nav class="sticky top-16 lg:top-[80px] z-30 bg-paper/90 backdrop-blur-md border-y border-ink/8" aria-label="Categorieën">
+    <div class="container-x">
+      <div class="flex gap-2 overflow-x-auto py-3.5 -mx-1 px-1" style="scrollbar-width: none;">
+        {categories.map((c) => (
+          <a href={`#${c.key}`} class="shrink-0 px-4 py-2 rounded-full text-[.84rem] font-medium text-mortar bg-paper-2 hover:bg-crust hover:text-white transition-colors whitespace-nowrap">{c.label}</a>
+        ))}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Categorieën -->
+  <div class="bg-paper-grain pb-8">
+    {categories.map((cat, ci) => (
+      <section id={cat.key} class="section-y !py-12 lg:!py-16" style="scroll-margin-top: 132px;">
+        <div class="container-x">
+          <!-- banner -->
+          <div class="relative rounded-[var(--radius-jumbo)] overflow-hidden bg-bark mb-9" data-reveal>
+            <div class="aspect-[16/6] sm:aspect-[16/5]">
+              <img src={cat.image} alt={cat.label} class="w-full h-full object-cover opacity-80" onerror="this.style.display='none'" />
+            </div>
+            <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(34,29,22,.82) 0%, rgba(34,29,22,.5) 45%, rgba(34,29,22,.15) 100%);"></div>
+            <div class="absolute inset-0 flex flex-col justify-center px-6 sm:px-10">
+              <span class="text-[.7rem] uppercase tracking-[.24em] text-crust-soft font-semibold">{String(ci + 1).padStart(2, '0')} &middot; {cat.short}</span>
+              <h2 class="display-2 text-cream mt-2">{cat.label}</h2>
+              <p class="mt-2 text-cream/75 max-w-md text-[.96rem]">{cat.blurb}</p>
+            </div>
+          </div>
+
+          <!-- producten -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {productsByCategory(cat.key).map((p, i) => (
+              <article class="card-flat p-6 flex flex-col" data-reveal data-reveal-delay={((i % 3) + 1) as any}>
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="serif text-[1.18rem] leading-tight">{p.name}</h3>
+                  <span class="price-tag text-crust shrink-0">{euro(p.price)}</span>
+                </div>
+                {p.badge && <span class="pill-crust mt-3">{p.badge}</span>}
+                <p class="mt-3 text-mortar text-[.92rem] leading-relaxed grow">{p.desc}</p>
+                <div class="mt-5 pt-4 border-t border-ink/8 flex items-center justify-between gap-3">
+                  <span class="caption">{p.unit}</span>
+                  <div data-product-control={p.id}></div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- Onderbalk: naar afrekenen -->
+  <section class="bg-paper-2">
+    <div class="container-x py-12 lg:py-14">
+      <div class="card-elev p-7 sm:p-9 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+        <div>
+          <h2 class="display-3">Mand compleet?</h2>
+          <p class="mt-2 text-mortar text-[.96rem]">Kies je camping en bezorgdag, dan is je bestelling rond. Gratis bezorgd vanaf {euro(delivery.freeFrom)}.</p>
+        </div>
+        <a href="/bestellen" class="btn btn-crust btn-lg shrink-0">Naar afrekenen <Icon name="arrow-right" size={17} class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Layout>

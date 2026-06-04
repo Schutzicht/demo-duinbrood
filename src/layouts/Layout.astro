@@ -1,0 +1,217 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingCTA from '../components/FloatingCTA.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import DemoIntro from '../components/DemoIntro.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  hideFooter?: boolean;
+  hideCTA?: boolean;
+}
+
+const {
+  title,
+  description = 'Duinbrood bezorgt versgebakken brood van Bakkerij Bliek elke ochtend tussen 08:00 en 09:00 op de campings van Dishoek. Bestel voor 13:00.',
+  active = '',
+  hideFooter = false,
+  hideCTA = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.payoff}`;
+const favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23221D16'/%3E%3Ccircle cx='16' cy='15' r='6' fill='%23D9A24A'/%3E%3Cpath d='M2 32 V22 Q9 17 16 21 T30 21 V32 Z' fill='%23BC6A2C'/%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#221D16" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/img/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={favicon} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@300..600&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@300..600&display=swap" rel="stylesheet" />
+    </noscript>
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body>
+    <Header active={active} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    {!hideFooter && <Footer />}
+    {!hideCTA && <FloatingCTA />}
+    <CartDrawer />
+    <DemoIntro />
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Smooth scroll + reveal + counters -->
+    <script>
+      import Lenis from 'lenis';
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function initLenis() {
+        if (reduce || (window as any).__lenis) return;
+        const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+        (window as any).__lenis = lenis;
+        function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      }
+
+      function initReveal() {
+        const els = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible), [data-reveal-img]:not(.is-visible)');
+        if (!els.length) return;
+        if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-visible')); return; }
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+          }
+        }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+        els.forEach((el) => io.observe(el));
+      }
+
+      function initCounters() {
+        const els = document.querySelectorAll<HTMLElement>('[data-count]:not(.is-counted)');
+        if (!els.length) return;
+        if (!('IntersectionObserver' in window)) {
+          els.forEach((el) => { el.textContent = fmt(Number(el.dataset.count || '0'), el.dataset.suffix || '', el.dataset.prefix || ''); el.classList.add('is-counted'); });
+          return;
+        }
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const el = e.target as HTMLElement;
+            const target = Number(el.dataset.count || '0');
+            const suffix = el.dataset.suffix || '';
+            const prefix = el.dataset.prefix || '';
+            const start = performance.now();
+            function tick(now: number) {
+              const t = Math.min(1, (now - start) / 1400);
+              const eased = 1 - Math.pow(1 - t, 3);
+              el.textContent = fmt(Math.round(target * eased), suffix, prefix);
+              if (t < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            el.classList.add('is-counted');
+            io.unobserve(el);
+          }
+        }, { threshold: 0.5 });
+        els.forEach((el) => io.observe(el));
+      }
+      function fmt(n: number, suffix: string, prefix: string) { return prefix + n.toLocaleString('nl-NL') + suffix; }
+
+      function rebind() { initReveal(); initCounters(); }
+
+      initLenis();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rebind);
+      else rebind();
+      document.addEventListener('astro:page-load', rebind);
+    </script>
+
+    <!-- Centrale mandje-hydratie: telbadge, toevoegknoppen, stappers, toast -->
+    <script>
+      import { getCart, cartCount, addItem, setQty, removeItem, onCartChange } from '../lib/cart';
+      import { findProduct } from '../data/products';
+
+      let toastTimer: number | undefined;
+      function toast(msg: string) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9924F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg> ${msg}`;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function updateCount() {
+        const n = cartCount();
+        document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
+          el.textContent = String(n);
+          el.classList.toggle('show', n > 0);
+          if (n > 0) { el.classList.remove('cart-bump'); void el.offsetWidth; el.classList.add('cart-bump'); }
+        });
+      }
+
+      // Render add-knop of stappers binnen elke [data-product-control]
+      function renderControls() {
+        const cart = getCart();
+        document.querySelectorAll<HTMLElement>('[data-product-control]').forEach((box) => {
+          const id = box.dataset.productControl!;
+          const qty = cart[id] || 0;
+          if (qty <= 0) {
+            box.innerHTML = `<button type="button" class="add-btn" data-add="${id}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Toevoegen
+            </button>`;
+          } else {
+            box.innerHTML = `<div class="qty">
+              <button type="button" data-dec="${id}" aria-label="Minder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <span>${qty}</span>
+              <button type="button" data-inc="${id}" aria-label="Meer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>`;
+          }
+        });
+      }
+
+      function refresh() { updateCount(); renderControls(); }
+
+      // Eénmalige click-delegatie
+      if (!(window as any).__cartBound) {
+        (window as any).__cartBound = true;
+        document.addEventListener('click', (e) => {
+          const t = e.target as HTMLElement;
+          const add = t.closest('[data-add]') as HTMLElement | null;
+          const inc = t.closest('[data-inc]') as HTMLElement | null;
+          const dec = t.closest('[data-dec]') as HTMLElement | null;
+          if (add) {
+            const id = add.dataset.add!;
+            addItem(id, 1);
+            const p = findProduct(id);
+            toast(`${p ? p.name : 'Product'} toegevoegd`);
+          } else if (inc) {
+            const id = inc.dataset.inc!;
+            setQty(id, (getCart()[id] || 0) + 1);
+          } else if (dec) {
+            const id = dec.dataset.dec!;
+            setQty(id, (getCart()[id] || 0) - 1);
+          } else if (t.closest('[data-remove]')) {
+            const id = (t.closest('[data-remove]') as HTMLElement).dataset.remove!;
+            removeItem(id);
+          }
+        });
+        onCartChange(refresh);
+      }
+
+      function boot() { refresh(); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+      document.addEventListener('astro:page-load', boot);
+    </script>
+  </body>
+</html>

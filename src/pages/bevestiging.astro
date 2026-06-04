@@ -1,0 +1,137 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { delivery } from '../data/site';
+---
+<Layout active="" title="Bestelling bevestigd" hideCTA hideFooter={false}>
+  <section class="bg-paper-grain section-y">
+    <div class="container-narrow">
+      <!-- Geen bestelling -->
+      <div data-noorder class="hidden">
+        <div class="card-elev p-10 sm:p-14 text-center max-w-xl mx-auto">
+          <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-paper-2 text-crust mx-auto"><Icon name="basket" size={30} /></span>
+          <h1 class="display-3 mt-6">Geen bestelling gevonden</h1>
+          <p class="mt-3 text-mortar leading-relaxed">We konden deze bestelling niet terugvinden. Plaats gerust een nieuwe.</p>
+          <a href="/assortiment" class="btn btn-crust btn-lg mt-7">Naar het assortiment <Icon name="arrow-right" size={16} class="arrow" /></a>
+        </div>
+      </div>
+
+      <!-- Bevestiging -->
+      <div data-order class="hidden">
+        <div class="text-center max-w-2xl mx-auto" data-reveal>
+          <span class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-crust text-white mx-auto"><Icon name="check" size={40} strokeWidth={2} /></span>
+          <span class="eyebrow eyebrow--crust justify-center mt-7">Bestelling bevestigd</span>
+          <h1 class="display-1 mt-4">Tot morgenochtend.</h1>
+          <p class="mt-5 text-mortar text-[1.05rem] leading-relaxed">
+            Bedankt voor je bestelling. Bliek bakt vers, wij bezorgen tussen {delivery.windowStart} en {delivery.windowEnd}. Je vindt je bestelnummer hieronder.
+          </p>
+          <div class="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-full bg-paper-2 text-ink">
+            <span class="caption !opacity-100 text-mortar">Bestelnummer</span>
+            <span class="serif text-[1.05rem]" data-ref></span>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6 mt-12">
+          <!-- Bezorgkaart -->
+          <div class="card-elev p-7 sm:p-8" data-reveal>
+            <h2 class="display-3">Bezorging</h2>
+            <ul class="mt-5 grid gap-4">
+              <li class="flex items-start gap-3">
+                <Icon name="pin" size={19} class="text-crust mt-0.5 shrink-0" />
+                <div><p class="caption !opacity-100 text-mist">Camping</p><p class="font-medium mt-0.5" data-camping></p><p class="text-[.86rem] text-mortar" data-drop></p></div>
+              </li>
+              <li class="flex items-start gap-3">
+                <Icon name="calendar" size={19} class="text-crust mt-0.5 shrink-0" />
+                <div><p class="caption !opacity-100 text-mist">Bezorgdag</p><p class="font-medium mt-0.5" data-date></p><p class="text-[.86rem] text-mortar">Tussen {delivery.windowStart} en {delivery.windowEnd}</p></div>
+              </li>
+              <li class="flex items-start gap-3">
+                <Icon name="sun" size={19} class="text-crust mt-0.5 shrink-0" />
+                <div><p class="caption !opacity-100 text-mist">Op naam van</p><p class="font-medium mt-0.5"><span data-name></span> &middot; plek <span data-pitch></span></p></div>
+              </li>
+            </ul>
+            <div class="hairline my-6"></div>
+            <p class="text-[.88rem] text-mortar flex items-start gap-2">
+              <Icon name="mail" size={16} class="text-crust mt-0.5 shrink-0" />
+              <span>Een bevestiging gaat naar <span class="font-medium text-ink" data-email></span>.</span>
+            </p>
+          </div>
+
+          <!-- Bestelling -->
+          <div class="card-elev p-7 sm:p-8" data-reveal data-reveal-delay="1">
+            <h2 class="display-3">Je bestelling</h2>
+            <div data-lines class="mt-5 grid gap-3.5"></div>
+            <div class="hairline my-5"></div>
+            <div class="grid gap-2 text-[.95rem]">
+              <div class="flex items-center justify-between"><span class="text-mortar">Subtotaal</span><span class="price-tag" data-sub></span></div>
+              <div class="flex items-center justify-between"><span class="text-mortar">Bezorging</span><span data-fee class="font-medium"></span></div>
+              <div class="flex items-center justify-between pt-2 mt-1 border-t border-ink/8">
+                <span class="serif text-[1.15rem]">Totaal</span><span class="price-tag text-crust text-[1.25rem]" data-total></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-10" data-reveal>
+          <a href="/" class="btn btn-outline">Terug naar home</a>
+          <a href="/assortiment" class="btn btn-crust">Nog een bestelling plaatsen <Icon name="arrow-right" size={16} class="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { getOrderByRef, getLastRef, formatDateNL } from '../lib/orders';
+    import { euro } from '../data/products';
+    import { findCamping } from '../data/campings';
+    import { delivery } from '../data/site';
+
+    function boot() {
+      const params = new URLSearchParams(window.location.search);
+      let ref = params.get('ref');
+      if (!ref) ref = getLastRef();
+      const order = ref ? getOrderByRef(ref) : undefined;
+
+      const orderBox = document.querySelector('[data-order]') as HTMLElement | null;
+      const noBox = document.querySelector('[data-noorder]') as HTMLElement | null;
+      if (!orderBox || !noBox) return;
+
+      if (!order) {
+        noBox.classList.remove('hidden');
+        orderBox.classList.add('hidden');
+        return;
+      }
+      noBox.classList.add('hidden');
+      orderBox.classList.remove('hidden');
+
+      const set = (sel: string, val: string) => { const el = orderBox.querySelector(sel) as HTMLElement | null; if (el) el.textContent = val; };
+
+      set('[data-ref]', order.ref);
+      set('[data-camping]', order.campingName);
+      const camping = findCamping(order.campingId);
+      set('[data-drop]', camping ? camping.dropPoint : '');
+      const d = new Date(order.deliveryDate + 'T00:00:00');
+      set('[data-date]', formatDateNL(d));
+      set('[data-name]', order.name);
+      set('[data-pitch]', order.pitch);
+      set('[data-email]', order.email);
+
+      const lines = orderBox.querySelector('[data-lines]') as HTMLElement;
+      lines.innerHTML = order.lines.map((l) => `
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[.94rem]"><span class="inline-flex items-center justify-center min-w-[26px] h-[22px] px-1.5 rounded-md bg-paper-2 text-[.78rem] font-semibold text-crust-deep mr-2">${l.qty}&times;</span>${l.name}</span>
+          <span class="price-tag text-[.92rem] shrink-0">${euro(l.price * l.qty)}</span>
+        </div>
+      `).join('');
+
+      set('[data-sub]', euro(order.subtotal));
+      const feeEl = orderBox.querySelector('[data-fee]') as HTMLElement;
+      feeEl.textContent = order.fee === 0 ? 'Gratis' : euro(order.fee);
+      if (order.fee === 0) feeEl.style.color = 'var(--color-go)';
+      set('[data-total]', euro(order.total));
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    document.addEventListener('astro:page-load', boot);
+  </script>
+</Layout>

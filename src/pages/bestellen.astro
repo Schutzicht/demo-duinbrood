@@ -1,0 +1,274 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { campings } from '../data/campings';
+import { delivery } from '../data/site';
+---
+<Layout active="" title="Afrekenen" hideCTA>
+  <section class="bg-paper-grain pt-12 lg:pt-16 pb-4">
+    <div class="container-x">
+      <div class="max-w-2xl" data-reveal>
+        <span class="eyebrow eyebrow--crust">Afrekenen</span>
+        <h1 class="display-1 mt-5">Je bestelling afronden.</h1>
+        <p class="mt-5 text-mortar text-[1.05rem] leading-relaxed">Kies je camping en bezorgdag, controleer je mand en je bent klaar voor morgenochtend.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y !pt-10 bg-paper-grain">
+    <div class="container-x">
+      <!-- Lege mand -->
+      <div data-checkout-empty class="hidden">
+        <div class="card-elev p-10 sm:p-14 text-center max-w-xl mx-auto">
+          <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-paper-2 text-crust mx-auto"><Icon name="basket" size={30} /></span>
+          <h2 class="display-3 mt-6">Je mand is nog leeg</h2>
+          <p class="mt-3 text-mortar leading-relaxed">Stel eerst je ochtendmand samen uit het assortiment van Bliek.</p>
+          <a href="/assortiment" class="btn btn-crust btn-lg mt-7">Naar het assortiment <Icon name="arrow-right" size={16} class="arrow" /></a>
+        </div>
+      </div>
+
+      <!-- Checkout -->
+      <div data-checkout-grid class="grid lg:grid-cols-[1.08fr_.92fr] gap-8 lg:gap-12 items-start">
+        <!-- Form -->
+        <div>
+          <div data-cutoff class="rounded-[var(--radius-card)] px-5 py-4 text-[.92rem] flex items-start gap-3"></div>
+
+          <form id="order-form" class="mt-6 card-flat p-6 sm:p-8 grid gap-6" novalidate>
+            <h2 class="display-3">Bezorggegevens</h2>
+
+            <label class="form-label">Camping
+              <select class="form-select" name="camping" required>
+                <option value="">Kies je camping</option>
+                {campings.map((c) => <option value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+
+            <div>
+              <label class="form-label">Bezorgdag
+                <select class="form-select" name="date" required data-field-date></select>
+              </label>
+              <p class="text-[.82rem] text-mortar mt-2 flex items-center gap-1.5"><Icon name="clock" size={15} class="text-crust" /> Elke ochtend {delivery.windowLabel} bezorgd.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <label class="form-label">Naam
+                <input class="form-input" name="name" autocomplete="name" required />
+              </label>
+              <label class="form-label">Pleknummer
+                <input class="form-input" name="pitch" placeholder="bijv. A12" required />
+              </label>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <label class="form-label">E-mailadres
+                <input type="email" class="form-input" name="email" autocomplete="email" required />
+              </label>
+              <label class="form-label">Telefoon
+                <input type="tel" class="form-input" name="phone" autocomplete="tel" required />
+              </label>
+            </div>
+
+            <label class="form-label">Opmerking (optioneel)
+              <textarea class="form-input" name="note" rows="3" placeholder="Bijvoorbeeld: graag het brood gesneden, of een allergie om rekening mee te houden."></textarea>
+            </label>
+
+            <div data-error class="hidden rounded-xl px-4 py-3 text-[.9rem]" style="background: rgba(185,74,31,.1); color: var(--color-no);"></div>
+
+            <button type="submit" class="btn btn-crust btn-lg w-full">
+              Bestelling plaatsen
+              <Icon name="arrow-right" size={17} class="arrow" />
+            </button>
+            <p class="text-[.8rem] text-mist text-center -mt-1 flex items-center justify-center gap-1.5">
+              <Icon name="shield" size={14} /> In deze demo wordt er niet echt betaald of bezorgd.
+            </p>
+          </form>
+        </div>
+
+        <!-- Samenvatting -->
+        <aside class="lg:sticky lg:top-[100px]">
+          <div class="card-elev p-6 sm:p-7">
+            <div class="flex items-center justify-between">
+              <h2 class="display-3">Je mand</h2>
+              <a href="/assortiment" class="text-[.84rem] text-crust-deep hover:text-crust font-medium">Aanpassen</a>
+            </div>
+            <div data-summary-lines class="mt-5 grid gap-4"></div>
+            <div class="hairline my-5"></div>
+            <div class="grid gap-2 text-[.95rem]">
+              <div class="flex items-center justify-between"><span class="text-mortar">Subtotaal</span><span class="price-tag" data-sub>€ 0,00</span></div>
+              <div class="flex items-center justify-between"><span class="text-mortar">Bezorging</span><span data-fee class="font-medium">Gratis</span></div>
+              <div class="flex items-center justify-between pt-2 mt-1 border-t border-ink/8">
+                <span class="serif text-[1.15rem]">Totaal</span><span class="price-tag text-crust text-[1.25rem]" data-total>€ 0,00</span>
+              </div>
+            </div>
+            <p data-freenote class="mt-4 text-[.82rem] text-mortar flex items-center gap-1.5"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { cartLines, cartSubtotal, clearCart } from '../lib/cart';
+    import { euro } from '../data/products';
+    import { delivery } from '../data/site';
+    import { campings, findCamping } from '../data/campings';
+    import {
+      availableDates, formatDateNL, toISODate, earliestDeliveryDate,
+      beforeCutoff, msUntilCutoff, makeRef, saveOrder, type Order,
+    } from '../lib/orders';
+
+    const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+
+    function feeFor(subtotal: number): number {
+      return subtotal <= 0 || subtotal >= delivery.freeFrom ? 0 : delivery.fee;
+    }
+
+    const stepperSvg = (d: string) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${d}</svg>`;
+
+    function renderSummary() {
+      const grid = $('[data-summary-lines]');
+      const emptyBox = $('[data-checkout-empty]');
+      const checkout = $('[data-checkout-grid]');
+      if (!grid || !emptyBox || !checkout) return;
+
+      const lines = cartLines();
+      if (!lines.length) {
+        emptyBox.classList.remove('hidden');
+        checkout.classList.add('hidden');
+        return;
+      }
+      emptyBox.classList.add('hidden');
+      checkout.classList.remove('hidden');
+
+      grid.innerHTML = lines.map((l) => `
+        <div class="flex gap-3 items-start">
+          <div class="grow min-w-0">
+            <p class="font-medium text-[.94rem] leading-snug">${l.product.name}</p>
+            <p class="text-[.76rem] text-mortar mt-0.5">${l.product.unit} &middot; ${euro(l.product.price)}</p>
+            <div class="mt-2 flex items-center gap-3">
+              <div class="qty">
+                <button type="button" data-dec="${l.product.id}" aria-label="Minder">${stepperSvg('<path d="M5 12h14"/>')}</button>
+                <span>${l.qty}</span>
+                <button type="button" data-inc="${l.product.id}" aria-label="Meer">${stepperSvg('<path d="M12 5v14M5 12h14"/>')}</button>
+              </div>
+              <button type="button" data-remove="${l.product.id}" class="text-[.76rem] text-mist hover:text-no transition-colors">Verwijderen</button>
+            </div>
+          </div>
+          <span class="price-tag text-[.95rem] shrink-0">${euro(l.lineTotal)}</span>
+        </div>
+      `).join('<div class="hairline"></div>');
+
+      const subtotal = cartSubtotal();
+      const f = feeFor(subtotal);
+      ($('[data-sub]') as HTMLElement).textContent = euro(subtotal);
+      const feeEl = $('[data-fee]') as HTMLElement;
+      feeEl.textContent = f === 0 ? 'Gratis' : euro(f);
+      feeEl.style.color = f === 0 ? 'var(--color-go)' : '';
+      ($('[data-total]') as HTMLElement).textContent = euro(subtotal + f);
+
+      const remaining = Math.max(0, delivery.freeFrom - subtotal);
+      const note = $('[data-freenote]') as HTMLElement;
+      note.innerHTML = f === 0
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3F6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg> Je bestelling wordt gratis bezorgd.'
+        : `Nog <strong>${euro(remaining)}</strong> tot gratis bezorging.`;
+    }
+
+    function renderDates() {
+      const sel = $('[data-field-date]') as HTMLSelectElement | null;
+      if (!sel) return;
+      const dates = availableDates(new Date(), 7);
+      const pre = beforeCutoff() ? 'Morgen' : 'Eerst mogelijk';
+      sel.innerHTML = dates.map((d, i) =>
+        `<option value="${toISODate(d)}">${i === 0 ? pre + ', ' : ''}${formatDateNL(d)}</option>`
+      ).join('');
+    }
+
+    function renderCutoff() {
+      const box = $('[data-cutoff]');
+      if (!box) return;
+      const earliest = earliestDeliveryDate();
+      if (beforeCutoff()) {
+        const ms = msUntilCutoff();
+        const hh = Math.floor(ms / 3600000);
+        const mm = Math.floor((ms % 3600000) / 60000);
+        box.style.background = 'var(--color-crust-hint)';
+        box.style.color = 'var(--color-crust-deep)';
+        box.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Nog <strong>${hh}u ${String(mm).padStart(2, '0')}m</strong> om te bestellen voor bezorging op <strong>${formatDateNL(earliest)}</strong>.</span>`;
+      } else {
+        box.style.background = 'rgba(46,90,87,.1)';
+        box.style.color = 'var(--color-sea-deep)';
+        box.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Het is na ${delivery.cutoffLabel}. Bestel je nu, dan bezorgen we op <strong>${formatDateNL(earliest)}</strong>.</span>`;
+      }
+    }
+
+    function showError(msg: string) {
+      const box = $('[data-error]');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function bindForm() {
+      const form = document.getElementById('order-form') as HTMLFormElement | null;
+      if (!form || form.dataset.bound === '1') return;
+      form.dataset.bound = '1';
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const lines = cartLines();
+        if (!lines.length) { showError('Je mand is leeg. Voeg eerst iets toe.'); return; }
+        const fd = new FormData(form);
+        const get = (k: string) => String(fd.get(k) || '').trim();
+        const campingId = get('camping');
+        const dateISO = get('date');
+        const name = get('name');
+        const pitch = get('pitch');
+        const email = get('email');
+        const phone = get('phone');
+
+        if (!campingId) return showError('Kies je camping.');
+        if (!dateISO) return showError('Kies een bezorgdag.');
+        if (!name) return showError('Vul je naam in.');
+        if (!pitch) return showError('Vul je pleknummer in.');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError('Vul een geldig e-mailadres in.');
+        if (phone.replace(/\D/g, '').length < 8) return showError('Vul een geldig telefoonnummer in.');
+
+        const camping = findCamping(campingId);
+        const subtotal = cartSubtotal();
+        const f = feeFor(subtotal);
+        const order: Order = {
+          ref: makeRef(),
+          campingId,
+          campingName: camping ? camping.name : campingId,
+          pitch, name, email, phone,
+          note: get('note'),
+          deliveryDate: dateISO,
+          lines: lines.map((l) => ({ id: l.product.id, name: l.product.name, unit: l.product.unit, qty: l.qty, price: l.product.price })),
+          subtotal, fee: f, total: subtotal + f,
+          ts: Date.now(),
+        };
+        saveOrder(order);
+        clearCart();
+        window.location.href = `/bevestiging?ref=${encodeURIComponent(order.ref)}`;
+      });
+    }
+
+    let cutoffTimer: number | undefined;
+    function boot() {
+      renderSummary();
+      renderDates();
+      renderCutoff();
+      bindForm();
+      if (cutoffTimer) clearInterval(cutoffTimer);
+      cutoffTimer = window.setInterval(renderCutoff, 1000);
+      if (!(window as any).__checkoutSub) {
+        (window as any).__checkoutSub = true;
+        window.addEventListener('duinbrood-cart-changed', renderSummary);
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    document.addEventListener('astro:page-load', boot);
+  </script>
+</Layout>

@@ -1,0 +1,113 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const values = [
+  { icon: 'wheat', title: 'Ambachtelijk gebakken', text: 'Echt bakkerswerk, met de hand gevormd en met geduld gerezen. Geen fabrieksbrood.' },
+  { icon: 'sun', title: 'Elke dag dagvers', text: "Diezelfde nacht gebakken voor de bezorgronde van de ochtend erna." },
+  { icon: 'heart', title: 'De smaak van Zeeland', text: 'Van knapperig desem tot de echte Zeeuwse bolus, recepten uit de streek.' },
+  { icon: 'leaf', title: 'Korte keten', text: 'Van de oven van Bliek rechtstreeks naar jouw camping. Kort, vers en zonder omwegen.' },
+];
+---
+<Layout active="bliek" title="Bakkerij Bliek">
+  <!-- hero -->
+  <section class="bg-paper-grain pt-12 lg:pt-16 pb-4">
+    <div class="container-x grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-end">
+      <div data-reveal>
+        <span class="eyebrow eyebrow--crust">In samenwerking met</span>
+        <h1 class="display-1 mt-5">Bakkerij Bliek<br />bakt, wij bezorgen.</h1>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed max-w-xl">
+          Duinbrood is geen bakkerij, maar een bezorgdienst met een hart voor vers brood. Daarom werken we samen met Bakkerij Bliek, de vertrouwde ambachtsbakker van de streek. Zij doen waar ze goed in zijn, wij brengen het warm bij jou.
+        </p>
+      </div>
+      <div class="relative" data-reveal data-reveal-delay="2">
+        <div class="photo-tile aspect-[4/5] rounded-[var(--radius-jumbo)]" data-reveal-img>
+          <img src="/img/baker.jpg" alt="Bakker van Bliek aan het werk met vers deeg" onerror="this.parentElement.style.background='var(--color-sand)'" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- story -->
+  <section class="section-y bg-paper-2">
+    <div class="container-x grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div class="relative order-2 lg:order-1" data-reveal>
+        <div class="photo-tile aspect-[5/4] rounded-[var(--radius-jumbo)]" data-reveal-img>
+          <img src="/img/bakery.jpg" alt="Versgebakken broden op de schappen bij Bliek" onerror="this.parentElement.style.background='var(--color-sand)'" />
+        </div>
+      </div>
+      <div class="order-1 lg:order-2" data-reveal data-reveal-delay="1">
+        <span class="eyebrow eyebrow--crust">Het ambacht</span>
+        <h2 class="display-2 mt-5">Bakken met geduld en gevoel.</h2>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed">
+          Bij Bliek begint de dag als de rest van Zeeland nog slaapt. Deeg dat de tijd krijgt om te rijzen, ovens die op temperatuur komen, handen die elke bolus draaien zoals het hoort. Het is dat vakmanschap dat je proeft, en dat wij vers bij je willen brengen.
+        </p>
+        <p class="mt-4 text-mortar text-[1.05rem] leading-relaxed">
+          Niets is op voorraad gebakken. Wat jij bestelt, wordt diezelfde nacht voor jou klaargemaakt. Zo komt er geen brood van gisteren op je vakantietafel.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- values -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x">
+      <div class="max-w-2xl" data-reveal>
+        <span class="eyebrow eyebrow--crust">Waar we voor staan</span>
+        <h2 class="display-2 mt-5">Vier dingen die niet onderhandelbaar zijn.</h2>
+      </div>
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {values.map((v, i) => (
+          <div class="card-flat p-7" data-reveal data-reveal-delay={((i % 4) + 1) as any}>
+            <span class="inline-flex items-center justify-center w-[52px] h-[52px] rounded-full bg-crust-hint text-crust-deep">
+              <Icon name={v.icon as any} size={24} />
+            </span>
+            <h3 class="display-3 mt-5 text-[1.2rem]">{v.title}</h3>
+            <p class="mt-2.5 text-mortar text-[.93rem] leading-relaxed">{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- quote band -->
+  <section class="bg-mesh-bark text-cream">
+    <div class="container-narrow py-16 lg:py-24 text-center">
+      <span class="editorial-quote-mark mx-auto block" style="width:40px;height:4px;background:var(--color-crust);"></span>
+      <blockquote class="editorial-quote text-cream mt-7 max-w-3xl mx-auto" data-reveal>
+        Goed brood vraagt om tijd en aandacht. Wij zorgen dat die zorg ook op de camping op tafel komt, nog warm.
+      </blockquote>
+      <p class="mt-7 text-cream/60 text-[.9rem] uppercase tracking-[.18em]" data-reveal data-reveal-delay="1">Duinbrood &times; Bakkerij Bliek</p>
+    </div>
+  </section>
+
+  <!-- de samenwerking -->
+  <section class="section-y bg-paper-2">
+    <div class="container-x">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card-flat p-8 lg:p-10" data-reveal>
+          <span class="serif-accent text-[.95rem] uppercase tracking-[.14em]">Bliek</span>
+          <h3 class="display-3 mt-3">Bakt jouw bestelling</h3>
+          <p class="mt-3 text-mortar leading-relaxed text-[.96rem]">Het complete assortiment komt uit de ovens van Bliek. Vers, ambachtelijk en met de Zeeuwse smaak die je kent.</p>
+        </div>
+        <div class="card-flat p-8 lg:p-10" data-reveal data-reveal-delay="1">
+          <span class="serif-accent text-[.95rem] uppercase tracking-[.14em]">Duinbrood</span>
+          <h3 class="display-3 mt-3">Brengt het bij jou</h3>
+          <p class="mt-3 text-mortar leading-relaxed text-[.96rem]">Wij verzorgen de bestelling, de vaste ochtendronde en de bezorging op je camping. Jij hoeft alleen de koffie te zetten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-bark text-cream">
+    <div class="container-x py-16 lg:py-20 text-center">
+      <h2 class="display-2 text-cream max-w-2xl mx-auto" data-reveal>Proef het verschil van vers gebakken.</h2>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4" data-reveal data-reveal-delay="1">
+        <a href="/assortiment" class="btn btn-crust btn-lg">Naar het assortiment <Icon name="arrow-right" size={17} class="arrow" /></a>
+        <a href="/hoe-het-werkt" class="btn btn-ghost-light btn-lg">Hoe het werkt</a>
+      </div>
+    </div>
+  </section>
+</Layout>

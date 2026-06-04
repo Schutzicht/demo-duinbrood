@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site, delivery } from '../data/site';
+import { campings, totalPitches } from '../data/campings';
+---
+<Layout active="campings" title="Campings in Dishoek">
+  <!-- hero banner -->
+  <section class="relative overflow-hidden bg-bark text-cream">
+    <img src="/img/camping.jpg" alt="Camping tussen de duinen bij Dishoek in de ochtend" class="absolute inset-0 w-full h-full object-cover opacity-45" onerror="this.style.display='none'" />
+    <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(34,29,22,.55), rgba(34,29,22,.82));"></div>
+    <div class="container-x relative py-20 lg:py-28">
+      <div class="max-w-2xl" data-reveal>
+        <span class="eyebrow eyebrow--light">Onze bezorgkaart</span>
+        <h1 class="display-1 text-cream mt-5">Zes campings,<br />één verse ronde.</h1>
+        <p class="mt-6 text-cream/80 text-[1.05rem] leading-relaxed max-w-xl">
+          Elke ochtend rijdt Duinbrood een vaste route langs de campings achter de duinen van Dishoek. Sta je op een van deze plekken, dan brengen we vers brood van Bliek tot bij je tent.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- map + intro -->
+  <section class="section-y bg-paper-grain">
+    <div class="container-x grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
+      <div class="relative" data-reveal>
+        <div class="relative aspect-[5/4] rounded-[var(--radius-jumbo)] overflow-hidden bg-sea-deep">
+          <img src="/img/dunes.jpg" alt="De duinen van Dishoek" class="absolute inset-0 w-full h-full object-cover opacity-55" onerror="this.style.display='none'" />
+          <div class="absolute inset-0" style="background: radial-gradient(70% 70% at 50% 40%, rgba(30,64,61,.2), rgba(30,64,61,.8));"></div>
+          {campings.map((c, i) => (
+            <div class="absolute -translate-x-1/2 -translate-y-1/2" style={`left:${c.x}%; top:${c.y}%`}>
+              <span class="block w-4 h-4 rounded-full bg-crust ring-4 ring-cream/25 drift-soft" style={`animation-delay:${i * 0.4}s`}></span>
+              <span class="absolute left-1/2 -translate-x-1/2 top-6 whitespace-nowrap text-[.7rem] text-cream/90 font-medium bg-bark/55 px-2 py-0.5 rounded-full backdrop-blur-sm">{c.name.replace('Strandcamping ', '').replace('Camping ', '')}</span>
+            </div>
+          ))}
+          <div class="absolute top-4 right-5 flex items-center gap-1.5 text-cream/70 caption"><Icon name="wave" size={16} /> Noordzee</div>
+          <span class="absolute bottom-4 left-5 caption text-cream/70">Dishoek &middot; Zeeuwse kust</span>
+        </div>
+      </div>
+      <div data-reveal data-reveal-delay="1">
+        <span class="eyebrow eyebrow--sea">Vaste ochtendronde</span>
+        <h2 class="display-2 mt-5">Het brood komt naar jou.</h2>
+        <p class="mt-6 text-mortar text-[1.05rem] leading-relaxed">
+          Geen file bij de bakker, geen lege schappen. Op elke partnercamping is een vast bezorgpunt waar je bestelling tussen {delivery.windowStart} en {delivery.windowEnd} klaarligt, vers en op naam.
+        </p>
+        <div class="mt-8 stat-row !grid-cols-3 max-w-md">
+          <div><div class="stat-row__n text-sea" data-count="6">6</div><div class="stat-row__l">Campings</div></div>
+          <div><div class="stat-row__n text-sea" data-count={totalPitches} data-suffix="+">0</div><div class="stat-row__l">Plekken</div></div>
+          <div><div class="stat-row__n text-sea" data-count="7" data-suffix="/7">0</div><div class="stat-row__l">Dagen vers</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- camping cards -->
+  <section class="section-y !pt-0 bg-paper-grain">
+    <div class="container-x">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {campings.map((c, i) => (
+          <article class="card-flat p-7 flex flex-col" data-reveal data-reveal-delay={((i % 3) + 1) as any}>
+            <div class="flex items-center justify-between">
+              <span class="pill-sea">{c.type}</span>
+              <span class="serif text-ink/15 text-[1.8rem] leading-none">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3 class="display-3 mt-4">{c.name}</h3>
+            <p class="mt-3 text-mortar text-[.94rem] leading-relaxed grow">{c.blurb}</p>
+            <div class="mt-5 pt-5 border-t border-ink/8 grid gap-2.5">
+              <div class="flex items-center gap-2.5 text-[.88rem] text-mortar">
+                <Icon name="pin" size={16} class="text-crust shrink-0" />
+                <span>{c.dropPoint}</span>
+              </div>
+              <div class="flex items-center gap-2.5 text-[.88rem] text-mortar">
+                <Icon name="sun" size={16} class="text-crust shrink-0" />
+                <span>Ruim {c.pitches} kampeerplaatsen</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- niet gevonden -->
+  <section class="section-y !pt-0 bg-paper-grain">
+    <div class="container-x">
+      <div class="card-elev p-8 sm:p-10 bg-paper-2 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left" data-reveal>
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-crust-hint text-crust-deep shrink-0">
+          <Icon name="heart" size={26} />
+        </span>
+        <div class="grow">
+          <h3 class="display-3">Staat jouw camping er nog niet bij?</h3>
+          <p class="mt-2 text-mortar text-[.96rem] leading-relaxed">We breiden onze ronde in Dishoek graag uit. Laat het weten, dan kijken we of we ook bij jou kunnen bezorgen.</p>
+        </div>
+        <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" class="btn btn-crust shrink-0"><Icon name="whatsapp" size={16} /> Laat het ons weten</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-bark text-cream">
+    <div class="container-x py-16 lg:py-20 text-center">
+      <h2 class="display-2 text-cream max-w-2xl mx-auto" data-reveal>Sta je in Dishoek? Dan bezorgen we bij jou.</h2>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4" data-reveal data-reveal-delay="1">
+        <a href="/assortiment" class="btn btn-crust btn-lg">Bestel je brood <Icon name="arrow-right" size={17} class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Layout>

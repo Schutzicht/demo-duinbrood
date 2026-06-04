@@ -1,0 +1,170 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav } from '../data/site';
+
+interface Props {
+  active?: string;
+}
+const { active = '' } = Astro.props;
+---
+
+<header id="site-header" class="fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color] duration-300" data-mode="dark">
+  <div class="container-x flex items-center justify-between h-16 lg:h-[80px]">
+    <Logo variant="light" class="h-on-dark" />
+    <Logo variant="dark" class="h-on-light hidden" />
+
+    <nav class="hidden lg:flex items-center gap-7 xl:gap-9" aria-label="Hoofdnavigatie">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'text-[.86rem] font-medium tracking-[.005em] transition-colors nav-link',
+            active === item.key && 'is-active',
+          ]}
+          aria-current={active === item.key ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button
+        type="button"
+        data-cart-open
+        class="relative inline-flex items-center justify-center w-11 h-11 rounded-full transition-colors cart-btn"
+        aria-label="Mandje bekijken"
+      >
+        <Icon name="basket" size={21} />
+        <span class="cart-count" data-cart-count aria-hidden="true">0</span>
+      </button>
+
+      <a href="/assortiment" class="hidden sm:inline-flex btn btn-crust !px-5 !py-2.5 text-[.82rem]">
+        Bestellen
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors"
+        aria-label="Menu openen"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav"
+    class="lg:hidden hidden border-t bg-bark/96 backdrop-blur-xl"
+    style="border-color: rgba(252,250,244,.1);"
+    aria-hidden="true"
+  >
+    <nav class="container-x py-6 grid gap-1" aria-label="Mobiel menu">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'flex items-center justify-between py-3.5 text-[1.05rem] text-cream/90 transition-colors hover:text-crust-soft',
+            active === item.key && 'text-crust-soft',
+          ]}
+          style="border-bottom: 1px solid rgba(252,250,244,.08);"
+        >
+          <span class="serif">{item.label}</span>
+          <Icon name="chevron-right" size={16} />
+        </a>
+      ))}
+      <a href="/assortiment" class="btn btn-crust mt-4 w-full">
+        Bestel je brood
+        <Icon name="arrow-right" size={16} class="arrow" />
+      </a>
+    </nav>
+  </div>
+</header>
+<div class="h-16 lg:h-[80px] header-spacer"></div>
+
+<style is:global>
+  #site-header { background-color: transparent; }
+  #site-header .nav-link { color: rgba(252, 250, 244, .82); }
+  #site-header .nav-link:hover { color: rgba(252, 250, 244, 1); }
+  #site-header .nav-link.is-active { color: var(--color-crust-soft); }
+  #site-header .nav-link.is-active { position: relative; }
+
+  #site-header .cart-btn { color: var(--color-cream); }
+  #site-header .cart-btn:hover { background: rgba(252, 250, 244, .12); }
+
+  #site-header[data-mode="dark"] .h-on-light { display: none !important; }
+  #site-header[data-mode="dark"] .h-on-dark { display: inline-flex !important; }
+  #site-header[data-mode="dark"] #nav-toggle { color: var(--color-cream); border-color: rgba(252,250,244,.25); }
+
+  #site-header[data-mode="light"] {
+    background-color: rgba(251, 246, 236, .9);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(34, 29, 22, .08);
+  }
+  #site-header[data-mode="light"] .nav-link { color: rgba(110, 101, 87, 1); }
+  #site-header[data-mode="light"] .nav-link:hover { color: var(--color-ink); }
+  #site-header[data-mode="light"] .nav-link.is-active { color: var(--color-crust-deep); }
+  #site-header[data-mode="light"] .cart-btn { color: var(--color-ink); }
+  #site-header[data-mode="light"] .cart-btn:hover { background: rgba(34, 29, 22, .07); }
+  #site-header[data-mode="light"] .h-on-dark { display: none !important; }
+  #site-header[data-mode="light"] .h-on-light { display: inline-flex !important; }
+  #site-header[data-mode="light"] #nav-toggle { color: var(--color-ink); border-color: rgba(34,29,22,.15); }
+
+  body:not(.has-dark-hero) .header-spacer { display: block; }
+  body.has-dark-hero .header-spacer { display: none; }
+</style>
+
+<script>
+  function bindNav() {
+    const btn = document.getElementById('nav-toggle');
+    const panel = document.getElementById('mobile-nav');
+    if (!btn || !panel || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const open = panel.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      panel.setAttribute('aria-hidden', String(!open));
+    });
+  }
+
+  function bindHeaderMode() {
+    const header = document.getElementById('site-header');
+    if (!header || header.dataset.modeBound === '1') return;
+    header.dataset.modeBound = '1';
+
+    const main = document.getElementById('main');
+    const firstSection = main?.firstElementChild as HTMLElement | null;
+    const isDarkHero = !!firstSection && firstSection.matches('section') && (
+      firstSection.classList.contains('bg-mesh-bark') ||
+      firstSection.classList.contains('bg-bark') ||
+      firstSection.classList.contains('hero-dark') ||
+      firstSection.classList.contains('hero-min-h')
+    );
+    document.body.classList.toggle('has-dark-hero', isDarkHero);
+    header.dataset.mode = isDarkHero ? 'dark' : 'light';
+
+    function onScroll() {
+      const threshold = isDarkHero ? (firstSection?.offsetHeight || 0) - 90 : 0;
+      header.dataset.mode = (isDarkHero && window.scrollY <= threshold) ? 'dark' : 'light';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  function boot() { bindNav(); bindHeaderMode(); }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  document.addEventListener('astro:page-load', () => {
+    bindNav();
+    const header = document.getElementById('site-header');
+    if (header) delete header.dataset.modeBound;
+    bindHeaderMode();
+  });
+</script>

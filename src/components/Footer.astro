@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, delivery } from '../data/site';
+import { categories } from '../data/products';
+---
+<footer class="relative bg-mesh-bark text-cream overflow-hidden">
+  <div class="absolute -bottom-16 -right-10 opacity-[.05] pointer-events-none select-none" aria-hidden="true">
+    <span style="font-family: var(--font-display); font-weight: 400; font-size: 22rem; line-height: 1; letter-spacing: -0.03em;">D</span>
+  </div>
+
+  <div class="container-x relative py-16 lg:py-20">
+    <div class="grid gap-12 lg:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <!-- Brand -->
+      <div>
+        <Logo variant="light" />
+        <p class="mt-5 text-cream/70 leading-relaxed text-[.95rem] max-w-xs">
+          Versgebakken brood van Bakkerij Bliek, elke ochtend bezorgd op de campings van Dishoek. {site.tagline}
+        </p>
+        <div class="mt-6 flex items-center gap-3">
+          <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-cream/20 hover:border-crust-soft hover:text-crust-soft transition-colors" aria-label="WhatsApp">
+            <Icon name="whatsapp" size={17} />
+          </a>
+          <a href={`mailto:${site.email}`} class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-cream/20 hover:border-crust-soft hover:text-crust-soft transition-colors" aria-label="E-mail">
+            <Icon name="mail" size={17} />
+          </a>
+          <a href={`tel:${site.phoneHref}`} class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-cream/20 hover:border-crust-soft hover:text-crust-soft transition-colors" aria-label="Bellen">
+            <Icon name="phone" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <!-- Assortiment -->
+      <div>
+        <p class="text-[.7rem] uppercase tracking-[.2em] text-cream/45 font-semibold">Assortiment</p>
+        <ul class="mt-5 grid gap-3 text-[.92rem] text-cream/75">
+          {categories.map((c) => (
+            <li><a href={`/assortiment#${c.key}`} class="hover:text-crust-soft transition-colors">{c.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Info -->
+      <div>
+        <p class="text-[.7rem] uppercase tracking-[.2em] text-cream/45 font-semibold">Duinbrood</p>
+        <ul class="mt-5 grid gap-3 text-[.92rem] text-cream/75">
+          <li><a href="/hoe-het-werkt" class="hover:text-crust-soft transition-colors">Hoe het werkt</a></li>
+          <li><a href="/campings" class="hover:text-crust-soft transition-colors">De zes campings</a></li>
+          <li><a href="/bakkerij-bliek" class="hover:text-crust-soft transition-colors">Bakkerij Bliek</a></li>
+          <li><a href="/assortiment" class="hover:text-crust-soft transition-colors">Bestellen</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact + bezorging -->
+      <div>
+        <p class="text-[.7rem] uppercase tracking-[.2em] text-cream/45 font-semibold">Bezorging</p>
+        <ul class="mt-5 grid gap-3.5 text-[.92rem] text-cream/75">
+          <li class="flex items-start gap-2.5">
+            <Icon name="clock" size={17} class="text-crust-soft mt-0.5 shrink-0" />
+            <span>Bestel voor {delivery.cutoffLabel}, morgen {delivery.windowLabel} bezorgd.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Icon name="pin" size={17} class="text-crust-soft mt-0.5 shrink-0" />
+            <span>{site.region}</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Icon name="phone" size={16} class="text-crust-soft mt-0.5 shrink-0" />
+            <a href={`tel:${site.phoneHref}`} class="hover:text-crust-soft transition-colors">{site.phone}</a>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Icon name="mail" size={16} class="text-crust-soft mt-0.5 shrink-0" />
+            <a href={`mailto:${site.email}`} class="hover:text-crust-soft transition-colors">{site.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hairline-light mt-14 mb-7"></div>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[.78rem] text-cream/50">
+      <p>&copy; {new Date().getFullYear()} {site.name} &middot; {site.domain}</p>
+      <div class="flex items-center gap-5">
+        <span>Demo, niet voor publicatie</span>
+        <span class="inline-flex items-center gap-1.5">Concept door <span class="text-crust-soft font-medium" style="font-family: var(--font-display);">Agensea</span></span>
+      </div>
+    </div>
+  </div>
+</footer>
