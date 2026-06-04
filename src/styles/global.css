@@ -55,8 +55,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    /* clip i.p.v. hidden: voorkomt horizontale overflow zonder van de
+       body een scroll-container te maken (dat brak Lenis + sticky + reveal) */
+    overflow-x: clip;
   }
+  html { overflow-x: clip; }
   ::selection { background: var(--color-crust); color: #fff; }
   :focus-visible {
     outline: 2px solid var(--color-crust);
@@ -69,9 +72,13 @@
   .lenis.lenis-stopped { overflow: hidden; }
 }
 
-/* ----- Scroll reveal --------------------------------------- */
+/* ----- Scroll reveal -----------------------------------------
+   Hidden-state is gated behind html.reveal, which JS adds before
+   first paint. If JS never runs (or fails), content stays visible.
+   html.reveal-done is a failsafe that force-shows everything.
+   ------------------------------------------------------------- */
 @layer utilities {
-  [data-reveal] {
+  html.reveal [data-reveal] {
     opacity: 0;
     transform: translateY(26px);
     transition: opacity .9s var(--ease-out-quart), transform .9s var(--ease-out-quart);
@@ -84,8 +91,9 @@
   [data-reveal-delay="4"] { transition-delay: 280ms; }
   [data-reveal-delay="5"] { transition-delay: 350ms; }
   [data-reveal-delay="6"] { transition-delay: 420ms; }
+  html.reveal-done [data-reveal] { opacity: 1 !important; transform: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    [data-reveal] { opacity: 1; transform: none; transition: none; }
+    html.reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
   }
 }
 
@@ -361,12 +369,13 @@
 .stat-row__l { font-family: var(--font-sans); font-weight: 400; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; opacity: .62; margin-top: .7rem; }
 
 /* Image reveal */
-[data-reveal-img] {
+html.reveal [data-reveal-img] {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 1.3s var(--ease-out-quart);
 }
 [data-reveal-img].is-visible { clip-path: inset(0 0 0 0); }
-@media (prefers-reduced-motion: reduce) { [data-reveal-img] { clip-path: none; } }
+html.reveal-done [data-reveal-img] { clip-path: none !important; }
+@media (prefers-reduced-motion: reduce) { html.reveal [data-reveal-img] { clip-path: none; } }
 
 /* Photo tile with hover zoom */
 .photo-tile { position: relative; overflow: hidden; background: var(--color-paper-2); border-radius: var(--radius-card); }

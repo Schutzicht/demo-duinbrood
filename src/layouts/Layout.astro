@@ -36,6 +36,16 @@ const favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#221D16" />
+    <script is:inline>
+      /* Gate de reveal-verberging vóór de eerste paint. Draait JS niet, dan
+         blijft alle content gewoon zichtbaar. Failsafe toont alles na 2,2s
+         mocht het reveal-script onverhoopt niet draaien. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('reveal');
+        window.__revealFailsafe = setTimeout(function () { d.classList.add('reveal-done'); }, 2200);
+      })();
+    </script>
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -70,65 +80,82 @@ const favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
     <div id="toast" role="status" aria-live="polite"></div>
 
-    <!-- Smooth scroll + reveal + counters -->
+    <!-- Lenis smooth scroll, geïsoleerd zodat een fout hier nooit de
+         reveal kan blokkeren -->
     <script>
       import Lenis from 'lenis';
-
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function initLenis() {
-        if (reduce || (window as any).__lenis) return;
-        const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-        (window as any).__lenis = lenis;
-        function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
-        requestAnimationFrame(raf);
-      }
-
-      function initReveal() {
-        const els = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible), [data-reveal-img]:not(.is-visible)');
-        if (!els.length) return;
-        if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-visible')); return; }
-        const io = new IntersectionObserver((entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
-          }
-        }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
-        els.forEach((el) => io.observe(el));
-      }
-
-      function initCounters() {
-        const els = document.querySelectorAll<HTMLElement>('[data-count]:not(.is-counted)');
-        if (!els.length) return;
-        if (!('IntersectionObserver' in window)) {
-          els.forEach((el) => { el.textContent = fmt(Number(el.dataset.count || '0'), el.dataset.suffix || '', el.dataset.prefix || ''); el.classList.add('is-counted'); });
-          return;
+      try {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce && !(window as any).__lenis) {
+          const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+          (window as any).__lenis = lenis;
+          lenis.on('scroll', () => document.dispatchEvent(new Event('lenis-scroll')));
+          const raf = (time: number) => { lenis.raf(time); requestAnimationFrame(raf); };
+          requestAnimationFrame(raf);
         }
-        const io = new IntersectionObserver((entries) => {
-          for (const e of entries) {
-            if (!e.isIntersecting) continue;
-            const el = e.target as HTMLElement;
-            const target = Number(el.dataset.count || '0');
-            const suffix = el.dataset.suffix || '';
-            const prefix = el.dataset.prefix || '';
-            const start = performance.now();
-            function tick(now: number) {
-              const t = Math.min(1, (now - start) / 1400);
-              const eased = 1 - Math.pow(1 - t, 3);
-              el.textContent = fmt(Math.round(target * eased), suffix, prefix);
-              if (t < 1) requestAnimationFrame(tick);
-            }
-            requestAnimationFrame(tick);
-            el.classList.add('is-counted');
-            io.unobserve(el);
-          }
-        }, { threshold: 0.5 });
-        els.forEach((el) => io.observe(el));
+      } catch (e) { /* smooth scroll is optioneel */ }
+    </script>
+
+    <!-- Reveal + counters via directe scroll-positie. Geen
+         IntersectionObserver, want die bleek met Lenis onbetrouwbaar
+         te vuren. Dit werkt gegarandeerd: bij elke scroll tonen we wat
+         in beeld komt. -->
+    <script>
+      const W = window as any;
+
+      function countUp(el: HTMLElement) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        const target = Number(el.dataset.count || '0');
+        const suffix = el.dataset.suffix || '';
+        const prefix = el.dataset.prefix || '';
+        const start = performance.now();
+        function tick(now: number) {
+          const t = Math.min(1, (now - start) / 1400);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString('nl-NL') + suffix;
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
       }
-      function fmt(n: number, suffix: string, prefix: string) { return prefix + n.toLocaleString('nl-NL') + suffix; }
 
-      function rebind() { initReveal(); initCounters(); }
+      function checkInView() {
+        const vh = window.innerHeight || 800;
+        document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible), [data-reveal-img]:not(.is-visible)').forEach((el) => {
+          if (el.getBoundingClientRect().top < vh * 0.92) el.classList.add('is-visible');
+        });
+        document.querySelectorAll<HTMLElement>('[data-count]:not([data-counted])').forEach((el) => {
+          if (el.getBoundingClientRect().top < vh * 0.9) countUp(el);
+        });
+      }
 
-      initLenis();
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { checkInView(); ticking = false; });
+      }
+
+      function rebind() {
+        const d = document.documentElement;
+        d.classList.remove('reveal-done');
+        d.classList.add('reveal');
+        try { checkInView(); } catch (e) { d.classList.add('reveal-done'); }
+        // Backstop: wat binnen 2s niet via scroll is onthuld, tonen we
+        // sowieso. Zo blijft geen enkele sectie ooit leeg, ongeacht of
+        // scroll-events of Lenis zich gedragen.
+        clearTimeout(W.__revealFailsafe);
+        W.__revealFailsafe = setTimeout(() => document.documentElement.classList.add('reveal-done'), 2000);
+      }
+
+      if (!W.__revealBound) {
+        W.__revealBound = true;
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        // ook na elke Lenis-frame checken, voor de zekerheid
+        document.addEventListener('lenis-scroll', onScroll);
+      }
+
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rebind);
       else rebind();
       document.addEventListener('astro:page-load', rebind);
